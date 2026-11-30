@@ -1,12 +1,5 @@
-const express=require("express");
+const app=require("./src/app.js")
 
-const app=express();
-
-app.get("/",(req,res)=>{
-    res.send("Home page");
+app.listen(3000,()=>{
+    console.log("Port running on 3000");
 })
-app.get("/about",(req,res)=>{
-    res.send("About page"); 
-})
-
-app.listen(3000)
