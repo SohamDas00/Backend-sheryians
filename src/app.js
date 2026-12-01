@@ -1,30 +1,41 @@
-const express=require("express")
-
-const app=express();
+const express = require("express")
+const noteModel = require("./models/note.model.js")
+const app = express();
 
 app.use(express.json()); //middleware
 
-app.get('/',(req,res)=>{
+app.get('/', (req, res) => {
     res.send("Home page")
 })
 
-const notes=[];
-
-// POST req
-app.post('/notes',(req,res)=>{
-    const {title}=req.body
-    notes.push(req.body);
-    res.status(201).json({
-        "message":`New note created successfully ${title}`
-    })
+// POST
+app.post('/notes', async (req, res) => {
+    try {
+        const data=req.body;
+        const newItem = await noteModel.create({
+            title:data.title,
+            description:data.description,
+        })
+        res.status(201).json({
+            "message": "note created successfully",
+            note: newItem,
+        })
+    } catch (error) {
+        res.status(400).json(error.message)
+    }
 })
 
-// GET req
-app.get('/notes',(req,res)=>{
-    res.status(200).json({
-        "message":"successfully fetched all data",
-        notes:notes
-    })
+// GET
+app.get('/notes',async(req,res)=>{
+    try {
+        const notes=await noteModel.find();
+        res.status(200).json({
+            "message":"Notes fetched successfully",
+            notes:notes,
+        })
+    } catch (error) {
+        res.status(400).json(error.message)
+    }
 })
 
-module.exports= app;
+module.exports = app;
