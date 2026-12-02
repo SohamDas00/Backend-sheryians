@@ -11,10 +11,10 @@ app.get('/', (req, res) => {
 // POST
 app.post('/notes', async (req, res) => {
     try {
-        const data=req.body;
+        const data = req.body;
         const newItem = await noteModel.create({
-            title:data.title,
-            description:data.description,
+            title: data.title,
+            description: data.description,
         })
         res.status(201).json({
             "message": "note created successfully",
@@ -26,13 +26,39 @@ app.post('/notes', async (req, res) => {
 })
 
 // GET
-app.get('/notes',async(req,res)=>{
+app.get('/notes', async (req, res) => {
     try {
-        const notes=await noteModel.find();
+        const notes = await noteModel.find();
         res.status(200).json({
-            "message":"Notes fetched successfully",
-            notes:notes,
+            "message": "Notes fetched successfully",
+            notes: notes,
         })
+    } catch (error) {
+        res.status(400).json(error.message)
+    }
+})
+
+// UPDATE
+app.patch('/notes/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const description = req.body.description;
+        await noteModel.findOneAndUpdate(
+            { _id: id }, //filter
+            { description: description } //update
+        )
+        res.status(200).json({ "message": "Note updated successfully" })
+    } catch (error) {
+        res.status(400).json(error.message)
+    }
+})
+
+// DELETE
+app.delete('/notes/:id',async(req,res)=>{
+    try {
+        const id=req.params.id;
+        await noteModel.findOneAndDelete({_id:id});
+        res.status(200).json({"message":"Note deleted successfully"})
     } catch (error) {
         res.status(400).json(error.message)
     }
